@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إلى رهف - رسالة حب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:ital@1&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #ffafbd 0%, #ffc3a0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* حاوية أوراق الورد */
+        #petals-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .petal {
+            position: absolute;
+            background-color: #ff4d6d;
+            border-radius: 150% 0 150% 0;
+            box-shadow: 0 0 10px rgba(255, 77, 109, 0.3);
+            opacity: 0.6;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { top: -10%; transform: rotate(0deg) translateX(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { top: 110%; transform: rotate(360deg) translateX(100px); opacity: 0; }
+        }
+
+        /* الشاشة الافتتاحية */
+        #intro {
+            text-align: center;
+            z-index: 10;
+            transition: opacity 0.8s ease;
+        }
+
+        .intro-title {
+            color: #fff;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .heart-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            transition: transform 0.3s;
+            animation: heartbeat 1.5s infinite;
+            margin-top: 20px;
+        }
+
+        .heart-btn svg {
+            width: 100px;
+            height: 100px;
+            fill: #ff2a5f;
+            filter: drop-shadow(0 0 15px rgba(255, 42, 95, 0.6));
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* بطاقة الرسالة */
+        #card-container {
+            display: none;
+            z-index: 10;
+            width: 90%;
+            max-width: 500px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 15px 35px rgba(255, 105, 135, 0.3);
+            text-align: center;
+            position: relative;
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #card-container.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .card-title {
+            color: #ff2a5f;
+            font-size: 2.2rem;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .message-content {
+            font-family: 'Amiri', serif;
+            font-size: 1.4rem;
+            color: #4a4a4a;
+            line-height: 1.8;
+            min-height: 180px;
+            text-align: right;
+            font-style: italic;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background-color: #ff2a5f;
+            vertical-align: middle;
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .signature {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px dashed #ffafbd;
+            text-align: center;
+        }
+
+        .signature-text {
+            font-size: 1.2rem;
+            color: #ff2a5f;
+            font-weight: bold;
+        }
+
+        .small-text {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        /* رسوميات زينة */
+        .decoration {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            opacity: 0.2;
+        }
+        .dec-top { top: 10px; right: 10px; }
+        .dec-bottom { bottom: 10px; left: 10px; transform: rotate(180deg); }
+
+        /* تعديلات للموبايل */
+        @media (max-width: 480px) {
+            .intro-title { font-size: 2rem; }
+            .heart-btn svg { width: 80px; height: 80px; }
+            .card-title { font-size: 1.8rem; }
+            .message-content { font-size: 1.2rem; }
+            #card-container { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- أوراق الورد المتساقطة -->
+    <div id="petals-container"></div>
+
+    <!-- شاشة البداية -->
+    <div id="intro">
+        <h1 class="intro-title">رسالة خاصة لكِ يا رهف</h1>
+        <p style="color: white; margin-bottom: 10px; font-size: 1.2rem;">المسي القلب لفتحها</p>
+        <button class="heart-btn" id="open-btn">
+            <svg viewBox="0 0 32 29.6">
+                <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2
+                c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- بطاقة الرسالة -->
+    <div id="card-container">
+        <!-- زينة الزوايا -->
+        <svg class="decoration dec-top" viewBox="0 0 24 24" fill="#ff2a5f"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <svg class="decoration dec-bottom" viewBox="0 0 24 24" fill="#ff2a5f"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+
+        <h2 class="card-title">أميرتي رهف 🌸</h2>
+        
+        <div class="message-content">
+            <span id="text-output"></span><span class="cursor" id="cursor"></span>
+        </div>
+
+        <div class="signature">
+            <p class="small-text">بكل حب،</p>
+            <p class="signature-text">من إعداد قيس جازي</p>
+        </div>
+    </div>
+
+    <script>
+        // 1. إنشاء أوراق الورد المتساقطة
+        function createPetals() {
+            const container = document.getElementById('petals-container');
+            const petalCount = window.innerWidth < 600 ? 15 : 30; // عدد الأوراق حسب الشاشة
+
+            for (let i = 0; i < petalCount; i++) {
+                setTimeout(() => {
+                    const petal = document.createElement('div');
+                    petal.classList.add('petal');
+                    
+                    // خصائص عشوائية لكل ورقة ورد
+                    const size = Math.random() * 15 + 10; // بين 10 و 25 بكسل
+                    petal.style.width = `${size}px`;
+                    petal.style.height = `${size}px`;
+                    petal.style.left = `${Math.random() * 100}vw`;
+                    
+                    // سرعة وتأخير عشوائي
+                    const duration = Math.random() * 5 + 5;
+                    petal.style.animationDuration = `${duration}s`;
+                    
+                    // ألوان متدرجة للورد
+                    const colors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1'];
+                    petal.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    container.appendChild(petal);
+                    
+                    // إزالة وإعادة إنشاء الورقة بعد سقوطها
+                    setTimeout(() => {
+                        petal.remove();
+                        createPetalsSingle(); 
+                    }, duration * 1000);
+
+                }, Math.random() * 5000); // تأخير البداية لعدم نزولهم دفعة واحدة
+            }
+        }
+
+        // إنشاء ورقة مفردة لضمان استمرار التساقط
+        function createPetalsSingle() {
+            const container = document.getElementById('petals-container');
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            
+            const size = Math.random() * 15 + 10;
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size}px`;
+            petal.style.left = `${Math.random() * 100}vw`;
+            
+            const duration = Math.random() * 5 + 5;
+            petal.style.animationDuration = `${duration}s`;
+            
+            const colors = ['#ff4d6d', '#ff758f', '#ff8fa3', '#ffb3c1'];
+            petal.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            container.appendChild(petal);
+            
+            setTimeout(() => {
+                petal.remove();
+                createPetalsSingle();
+            }, duration * 1000);
+        }
+
+        // 2. نص الرسالة وتأثير الكتابة
+        const messageText = "أردت أن أكتب لكِ شيئاً مميزاً يشبهكِ، فلم أجد أجمل من هذه الكلمات.\n\nوجودكِ في حياتي كزهر الربيع، يلون أيامي ويبعث في قلبي الفرح. ابتسامتكِ هي السر الذي يجعل كل شيء يبدو أجمل.\n\nأنتِ لستِ فقط رهف، أنتِ الروح التي تسكن نبضي، والقصة التي أتمنى ألا تنتهي أبداً.";
+        
+        let charIndex = 0;
+        function typeText() {
+            const output = document.getElementById("text-output");
+            if (charIndex < messageText.length) {
+                if (messageText.charAt(charIndex) === '\n') {
+                    output.innerHTML += '<br>';
+                } else {
+                    output.innerHTML += messageText.charAt(charIndex);
+                }
+                charIndex++;
+                
+                let speed = Math.random() * 40 + 40; 
+                if (messageText.charAt(charIndex-1) === '،' || messageText.charAt(charIndex-1) === '.') {
+                    speed = 350; // توقف عند الفواصل
+                }
+                setTimeout(typeText, speed);
+            } else {
+                document.getElementById('cursor').style.opacity = '0'; // إخفاء المؤشر في النهاية
+            }
+        }
+
+        // 3. التفاعل مع الزر
+        document.getElementById('open-btn').addEventListener('click', function() {
+            const intro = document.getElementById('intro');
+            const card = document.getElementById('card-container');
+            
+            // إخفاء البداية
+            intro.style.opacity = '0';
+            
+            setTimeout(() => {
+                intro.style.display = 'none';
+                card.style.display = 'block';
+                
+                // إظهار البطاقة بنعومة
+                setTimeout(() => {
+                    card.classList.add('show');
+                    // بدء الكتابة بعد ظهور البطاقة
+                    setTimeout(typeText, 600);
+                }, 50);
+            }, 800);
+        });
+
+        // تشغيل تأثير الورد عند بدء الصفحة
+        window.onload = createPetals;
+    </script>
+</body>
+</html>
